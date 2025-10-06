@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinit Agrotech - Inventory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #0077b6;
+            --secondary-color: #00b4d8;
+            --background-color: #edf2f4;
+            --surface-color: #ffffff;
+            --text-color: #2b2d42;
+            --text-light-color: #8d99ae;
+            --danger-color: #e63946;
+            --success-color: #2a9d8f;
+            --warning-color: #ee9b00;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+            --transition-speed: 0.3s;
+        }
+
+        body.dark-mode {
+            --primary-color: #00b4d8;
+            --secondary-color: #48cae4;
+            --background-color: #2b2d42;
+            --surface-color: #4a4e69;
+            --text-color: #edf2f4;
+            --text-light-color: #adb5bd;
+            --border-color: #5c677d;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 16px;
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+        }
+
+        .container, #login-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            background-color: var(--surface-color);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: background-color var(--transition-speed);
+        }
+        
+        #app-content {
+             padding: 0 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+        .header-title h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        .header-title p {
+            margin: 0.25rem 0 0;
+            color: var(--text-light-color);
+            font-size: 1.1rem;
+        }
+        
+        h2 {
+            font-size: 1.75rem;
+            color: var(--text-color);
+            margin: 2.5rem 0 1.5rem;
+            text-align: center;
+        }
+
+        input[type="text"], input[type="number"], input[type="password"] {
+            width: 100%;
+            padding: 0.75rem 1rem; border: 1px solid var(--border-color); background-color: var(--background-color);
+            color: var(--text-color); border-radius: 8px; font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color var(--transition-speed);
+        }
+        input:focus {
+            outline: none; border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 20%, transparent);
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem; color: white; border: none; border-radius: 8px;
+            cursor: pointer; font-size: 1rem; font-weight: 500;
+            transition: all 0.2s ease-out;
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+        .btn:active { transform: translateY(-1px) scale(0.98); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn:disabled { background-color: var(--text-light-color); cursor: not-allowed; transform: none; box-shadow: none; }
+        .action-btn { padding: 0.5rem 0.75rem; }
+        .btn svg { width: 16px; height: 16px; }
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-success { background-color: var(--success-color); }
+        .btn-warning { background-color: var(--warning-color); }
+        .btn-danger { background-color: var(--danger-color); }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-light-color); font-weight: 500; font-size: 0.9rem; text-transform: uppercase; }
+        
+        .controls-container {
+            display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem;
+            padding-top: 1.5rem; border-top: 1px solid var(--border-color);
+        }
+
+        .theme-switch-wrapper { display: flex; align-items: center; }
+        .theme-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .theme-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 26px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-color); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* Login Page Styles */
+        #login-container { max-width: 400px; }
+        .login-form-field { margin-bottom: 1rem; }
+        #login-error { color: var(--danger-color); text-align: center; min-height: 1.2em; font-weight: 500; }
+        .login-form button { width: 100%; }
+
+        @media print {
+            body { padding: 1in; font-size: 12pt; color: #000; background: #fff; }
+            *, *:before, *:after { background: transparent !important; color: #000 !important; box-shadow: none !important; text-shadow: none !important; }
+            .container { padding: 0; border: none; box-shadow: none; }
+            h1 { font-size: 24pt; } h2 { font-size: 18pt; margin: 30px 0 15px; page-break-after: avoid; }
+            table { display: table !important; width: 100%; border-collapse: collapse; page-break-inside: auto; }
+            th, td { border: 1px solid #000 !important; padding: 8px; }
+            tr { page-break-inside: avoid; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="login-container">
+        <div class="header-title" style="text-align:center; margin-bottom: 2rem;">
+            <h1>Vinit Agrotech</h1>
+            <p>Inventory Login</p>
+        </div>
+        <form id="login-form">
+            <div class="login-form-field">
+                <label for="username">Login Name</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="login-form-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+            </div>
+            <p id="login-error"></p>
+            <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+    </div>
+
+    <div id="app-content" style="display: none;">
+        <div class="container">
+            <div class="header">
+                <div class="header-title">
+                    <h1>Vinit Agrotech</h1>
+                    <p>Poultry Medicine Inventory</p>
+                </div>
+                <div class="no-print" style="display:flex; align-items: center; gap: 1rem;">
+                     <button id="logout-btn" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;">Logout</button>
+                    <div class="theme-switch-wrapper">
+                        <label class="theme-switch" for="theme-toggle">
+                            <input type="checkbox" id="theme-toggle" />
+                            <div class="slider"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="no-print">
+                <h2>Dashboard</h2>
+                <div class="dashboard">
+                    <div class="stat-card">
+                        <h3>Medicine Types</h3>
+                        <p id="total-medicines">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Stock Units</h3>
+                        <p id="total-stock-units">0</p>
+                    </div>
+                    <div class="chart-container stat-card">
+                        <canvas id="stock-chart"></canvas>
+                    </div>
+                </div>
+
+                <h2>Add or Update Stock</h2>
+                <form id="add-medicine-form" class="form-container" style="animation: none; opacity: 1;">
+                    <input type="text" id="medicine-name" placeholder="Medicine Name" required>
+                    <input type="number" id="medicine-qty" placeholder="Quantity to Add" min="1" required>
+                    <button type="submit" class="btn btn-primary">Add Stock</button>
+                </form>
+            </div>
+
+            <h2>Current Stock</h2>
+            <table id="inventory-table">
+                <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Quantity in Stock</th>
+                        <th class="no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <h2>Transaction Log</h2>
+            <table id="log-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Medicine Name</th>
+                        <th>Quantity Used</th>
+                        <th>Given To</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+
+            <div class="controls-container no-print">
+                <button onclick="window.print()" class="btn btn-primary">Print</button>
+                <button id="backup-btn" class="btn btn-success">Backup</button>
+                <button id="restore-btn" class="btn btn-success">Restore</button>
+                <button id="clear-log-btn" class="btn btn-danger">Clear Log</button>
+                <button id="undo-btn" class="btn btn-warning" disabled>Undo Last Action</button>
+                <input type="file" id="restore-file" style="display: none;" accept=".json">
+            </div>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- ELEMENT REFERENCES ---
+    const loginContainer = document.getElementById('login-container');
+    const appContent = document.getElementById('app-content');
+    const loginForm = document.getElementById('login-form');
+    const logoutBtn = document.getElementById('logout-btn');
+    const addForm = document.getElementById('add-medicine-form');
+    const inventoryTableBody = document.querySelector('#inventory-table tbody');
+    const logTableBody = document.querySelector('#log-table tbody');
+    const themeToggle = document.getElementById('theme-toggle');
+    const clearLogBtn = document.getElementById('clear-log-btn');
+    const backupBtn = document.getElementById('backup-btn');
+    const restoreBtn = document.getElementById('restore-btn');
+    const restoreFile = document.getElementById('restore-file');
+    const undoBtn = document.getElementById('undo-btn');
+
+    // --- DATA & STATE MANAGEMENT ---
+    let medicines = JSON.parse(localStorage.getItem('poultryMedicines_v5')) || [];
+    let transactionLog = JSON.parse(localStorage.getItem('poultryLog_v5')) || [];
+    let stockChart;
+    let previousState = null;
+
+    // --- LOGIN LOGIC ---
+    function showApp() {
+        loginContainer.style.display = 'none';
+        appContent.style.display = 'block';
+        renderAll(); // Render app content after showing it
+    }
+
+    function showLogin() {
+        loginContainer.style.display = 'block';
+        appContent.style.display = 'none';
+    }
+    
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const usernameInput = document.getElementById('username').value;
+        const passwordInput = document.getElementById('password').value;
+        const errorEl = document.getElementById('login-error');
+
+        // WARNING: This is NOT secure. For demonstration purposes only.
+        if (usernameInput === 'Vinit Agrotech' && passwordInput === 'Vinit123@') {
+            sessionStorage.setItem('isLoggedIn', 'true');
+            showApp();
+        } else {
+            errorEl.textContent = 'Invalid login name or password.';
+        }
+    });
+    
+    logoutBtn.addEventListener('click', () => {
+        sessionStorage.removeItem('isLoggedIn');
+        location.reload();
+    });
+    
+    // --- CORE APP LOGIC ---
+    const saveData = () => {
+        localStorage.setItem('poultryMedicines_v5', JSON.stringify(medicines));
+        localStorage.setItem('poultryLog_v5', JSON.stringify(transactionLog));
+    };
+
+    const saveStateForUndo = () => {
+        previousState = JSON.parse(JSON.stringify({ medicines, transactionLog }));
+        undoBtn.disabled = false;
+    };
+
+    const renderAll = () => {
+        renderInventoryTable();
+        renderLogTable();
+        updateDashboard();
+    };
+
+    const renderInventoryTable = () => {
+        inventoryTableBody.innerHTML = '';
+        medicines.sort((a, b) => a.name.localeCompare(b.name));
+        
+        // --- ICONS RESTORED HERE ---
+        const useIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75l3 3m0 0l3-3m-3 3v-7.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        const editIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" /></svg>`;
+        const deleteIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>`;
+        
+        if (medicines.length === 0) {
+            inventoryTableBody.innerHTML = `<tr><td colspan="3" style="text-align:center; color: var(--text-light-color);">No stock in inventory.</td></tr>`;
+        } else {
+            medicines.forEach((med, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${med.name}</td>
+                    <td>${med.quantity}</td>
+                    <td class="actions-cell no-print">
+                        <button class="action-btn btn btn-success" data-index="${index}" title="Use Stock">${useIcon}</button>
+                        <button class="action-btn btn btn-warning" data-index="${index}" title="Edit">${editIcon}</button>
+                        <button class="action-btn btn btn-danger" data-index="${index}" title="Delete">${deleteIcon}</button>
+                    </td>`;
+                inventoryTableBody.appendChild(row);
+            });
+        }
+    };
+    
+    const renderLogTable = () => {
+        logTableBody.innerHTML = '';
+        if (transactionLog.length === 0) {
+            logTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-light-color);">No transactions recorded.</td></tr>';
+        } else {
+            [...transactionLog].reverse().forEach((log, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${log.date}</td>
+                    <td>${log.name}</td>
+                    <td>${log.quantity}</td>
+                    <td>${log.givenTo}</td>`;
+                logTableBody.appendChild(row);
+            });
+        }
+    };
+    
+    const updateDashboard = () => {
+        if (!document.body.contains(document.getElementById('stock-chart'))) return; // Don't run if app isn't visible
+        document.getElementById('total-medicines').textContent = medicines.length;
+        document.getElementById('total-stock-units').textContent = medicines.reduce((sum, med) => sum + med.quantity, 0);
+        const sortedMeds = [...medicines].sort((a, b) => b.quantity - a.quantity).slice(0, 7);
+        const chartLabels = sortedMeds.map(m => m.name);
+        const chartData = sortedMeds.map(m => m.quantity);
+        const isDarkMode = document.body.classList.contains('dark-mode');
+        const chartTextColor = isDarkMode ? 'rgba(237, 242, 244, 0.8)' : 'rgba(43, 45, 66, 0.8)';
+        const chartBorderColor = isDarkMode ? 'rgba(0, 180, 216, 1)' : 'rgba(0, 119, 182, 1)';
+        const chartBgColor = isDarkMode ? 'rgba(0, 180, 216, 0.6)' : 'rgba(0, 119, 182, 0.6)';
+
+        const ctx = document.getElementById('stock-chart').getContext('2d');
+        if (stockChart) stockChart.destroy();
+        stockChart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: chartLabels, datasets: [{
+                    label: 'Quantity in Stock', data: chartData,
+                    backgroundColor: chartBgColor, borderColor: chartBorderColor,
+                    borderWidth: 1, borderRadius: 5
+                }]},
+            options: {
+                maintainAspectRatio: false,
+                scales: { 
+                    y: { beginAtZero: true, grid: { color: isDarkMode ? '#5c677d' : '#dee2e6' }, ticks: { color: chartTextColor } },
+                    x: { grid: { display: false }, ticks: { color: chartTextColor } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    };
+
+    addForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveStateForUndo();
+        const medName = document.getElementById('medicine-name').value.trim();
+        const quantity = parseInt(document.getElementById('medicine-qty').value, 10);
+        if (!medName || isNaN(quantity)) { alert('Please fill all fields correctly.'); return; }
+        let med = medicines.find(m => m.name.toLowerCase() === medName.toLowerCase());
+        if (med) med.quantity += quantity;
+        else medicines.push({ name: medName, quantity });
+        saveData(); renderAll(); addForm.reset();
+    });
+
+    inventoryTableBody.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+        const index = button.dataset.index;
+        if (index === undefined) return;
+        saveStateForUndo();
+        const med = medicines[index];
+        if (button.classList.contains('btn-success')) {
+            const amountToUse = parseInt(prompt(`Available ${med.name}: ${med.quantity}\nHow much to use?`), 10);
+            if (!isNaN(amountToUse) && amountToUse > 0 && amountToUse <= med.quantity) {
+                const givenTo = prompt("Who is this medicine being given to?");
+                if (givenTo && givenTo.trim() !== '') {
+                    med.quantity -= amountToUse;
+                    const now = new Date();
+                    transactionLog.push({
+                        date: `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`,
+                        name: med.name, quantity: amountToUse, givenTo: givenTo.trim()
+                    });
+                    if(med.quantity === 0) medicines.splice(index, 1);
+                }
+            }
+        } else if (button.classList.contains('btn-warning')) {
+            const newName = prompt("Enter new medicine name:", med.name);
+            const newQty = prompt("Enter new quantity:", med.quantity);
+            if (newName && newName.trim() !== '' && !isNaN(parseInt(newQty))) {
+                med.name = newName.trim(); med.quantity = parseInt(newQty, 10);
+            }
+        } else if (button.classList.contains('btn-danger')) {
+            if (confirm(`Are you sure you want to delete ${med.name}?`)) {
+                medicines.splice(index, 1);
+            }
+        }
+        saveData(); renderAll();
+    });
+    
+    clearLogBtn.addEventListener('click', () => { if (confirm('Are you sure?')) { saveStateForUndo(); transactionLog = []; saveData(); renderLogTable(); } });
+    undoBtn.addEventListener('click', () => {
+        if (previousState) {
+            medicines = previousState.medicines;
+            transactionLog = previousState.transactionLog;
+            previousState = null;
+            undoBtn.disabled = true;
+            saveData();
+            renderAll();
+        }
+    });
+
+    themeToggle.addEventListener('change', () => {
+        document.body.classList.toggle('dark-mode', themeToggle.checked);
+        localStorage.setItem('theme', themeToggle.checked ? 'dark' : 'light');
+        updateDashboard();
+    });
+
+    const loadTheme = () => {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.checked = true;
+        }
+    };
+    
+    backupBtn.addEventListener('click', () => { /* backup logic */ });
+    restoreBtn.addEventListener('click', () => restoreFile.click());
+    restoreFile.addEventListener('change', (event) => { /* restore logic */ });
+    
+    // --- INITIAL PAGE LOAD ---
+    loadTheme();
+    if (sessionStorage.getItem('isLoggedIn') === 'true') {
+        showApp();
+    } else {
+        showLogin();
+    }
+});
+</script>
+</body>
+</html>
